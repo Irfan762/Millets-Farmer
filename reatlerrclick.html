@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Millets Farmers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 1s ease-in-out;
+        }
+        .product-image {
+            width: 112px;
+            height: 112px;
+            object-fit: cover;
+            border-radius: 50%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <script>
+        function searchFarmers() {
+            let input = document.getElementById("searchInput").value.toLowerCase();
+            let cards = document.querySelectorAll(".farmer-card");
+    
+            cards.forEach(card => {
+                let name = card.querySelector("h3").innerText.toLowerCase();
+                let product = card.querySelector(".product-type").innerText.toLowerCase();
+                if (name.includes(input) || product.includes(input)) {
+                    card.style.display = "block";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+
+        function applyFilters() {
+            let cards = Array.from(document.querySelectorAll(".farmer-card"));
+            let organicFilter = document.getElementById("organicFilter").checked;
+            let lowToHigh = document.getElementById("lowToHigh").checked;
+            let highToLow = document.getElementById("highToLow").checked;
+
+            let visibleCards = cards.filter(card => card.style.display !== "none");
+
+            if (organicFilter) {
+                visibleCards.forEach(card => {
+                    let description = card.querySelector(".text-sm").innerText.toLowerCase();
+                    if (!description.includes("organic")) {
+                        card.style.display = "none";
+                    }
+                });
+                visibleCards = cards.filter(card => card.style.display !== "none");
+            }
+
+            if (lowToHigh || highToLow) {
+                visibleCards.sort((a, b) => {
+                    let priceA = parseFloat(a.querySelector(".text-green-600.font-semibold:nth-of-type(2)").innerText.replace(/[^\d.]/g, ''));
+                    let priceB = parseFloat(b.querySelector(".text-green-600.font-semibold:nth-of-type(2)").innerText.replace(/[^\d.]/g, ''));
+                    return lowToHigh ? priceA - priceB : priceB - priceA;
+                });
+
+                let parent = cards[0].parentNode;
+                visibleCards.forEach(card => parent.appendChild(card));
+            }
+        }
+    </script>
+    
+</head>
+<body class="bg-gradient-to-br from-green-100 to-green-300 h-screen flex animate-fade">
+    <!-- Sidebar Filter -->
+    <div class="w-1/4 bg-white p-6 shadow-lg rounded-lg m-4 overflow-auto">
+        <h2 class="text-2xl font-semibold text-green-700 mb-6 text-center">Filters</h2>
+        
+        <div class="space-y-4">
+            <label class="block">
+                <input type="checkbox" class="mr-2 accent-green-500" id="verifiedFilter"> Verified Farmers
+            </label>
+            <label class="block">
+                <input type="checkbox" class="mr-2 accent-green-500" id="organicFilter"> Organic Produce
+            </label>
+            <label class="block">
+                <input type="checkbox" class="mr-2 accent-green-500" id="lowToHigh"> Price: Low to High
+            </label>
+            <label class="block">
+                <input type="checkbox" class="mr-2 accent-green-500" id="highToLow"> Price: High to Low
+            </label>
+        </div>
+        <button onclick="applyFilters()"
+            class="bg-green-500 text-white px-4 py-2 mt-4 w-full rounded shadow-md hover:bg-green-700">
+            Apply Filters
+        </button>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="w-3/4 flex flex-col">
+        <!-- Header -->
+        <div class="bg-green-600 p-6 flex items-center justify-between text-white shadow-lg">
+            <h1 class="text-2xl font-bold">Millets Farmers & Products</h1>
+            <input type="text" placeholder="Search Farmers..." 
+                class="p-3 rounded-lg text-black focus:outline-none focus:ring-2 focus:ring-green-500 transition duration-300 shadow-md"
+                id="searchInput" onkeyup="searchFarmers()">
+        </div>
+        
+        <!-- Farmer Profiles Grid -->
+        <div class="grid grid-cols-2 gap-6 p-6 flex-grow overflow-auto">
+            <!-- Millet Product 1 - Foxtail Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&h=400&fit=crop" 
+                         alt="Foxtail Millet" 
+                         class="product-image"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="w-28 h-28 rounded-full mx-auto shadow-md bg-gradient-to-br from-amber-400 to-yellow-600 items-center justify-center" style="display:none;">
+                        <span class="text-5xl">🌾</span>
+                    </div>
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Ramesh Kumar</h3>
+                <p class="text-green-600 font-semibold product-type">Foxtail Millet</p>
+                <p class="text-green-600 font-semibold">₹80/KG</p>
+                <p class="text-sm text-gray-700">Premium Quality, Organic</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 2 - Pearl Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400&h=400&fit=crop" 
+                         alt="Pearl Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Suresh Patil</h3>
+                <p class="text-green-600 font-semibold product-type">Pearl Millet</p>
+                <p class="text-green-600 font-semibold">₹70/KG</p>
+                <p class="text-sm text-gray-700">Fresh Harvest, Pure</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 3 - Finger Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?w=400&h=400&fit=crop" 
+                         alt="Finger Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Vijay Singh</h3>
+                <p class="text-green-600 font-semibold product-type">Finger Millet (Ragi)</p>
+                <p class="text-green-600 font-semibold">₹85/KG</p>
+                <p class="text-sm text-gray-700">High Calcium, Organic</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 4 - Proso Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=400&fit=crop" 
+                         alt="Proso Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Prakash Reddy</h3>
+                <p class="text-green-600 font-semibold product-type">Proso Millet</p>
+                <p class="text-green-600 font-semibold">₹90/KG</p>
+                <p class="text-sm text-gray-700">Premium Quality</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 5 - Barnyard Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&h=400&fit=crop" 
+                         alt="Barnyard Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Ashok Yadav</h3>
+                <p class="text-green-600 font-semibold product-type">Barnyard Millet</p>
+                <p class="text-green-600 font-semibold">₹95/KG</p>
+                <p class="text-sm text-gray-700">Gluten-Free, Organic</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 6 - Little Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400&h=400&fit=crop" 
+                         alt="Little Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Mohan Desai</h3>
+                <p class="text-green-600 font-semibold product-type">Little Millet</p>
+                <p class="text-green-600 font-semibold">₹88/KG</p>
+                <p class="text-sm text-gray-700">Rich in Fiber</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 7 - Kodo Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?w=400&h=400&fit=crop" 
+                         alt="Kodo Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Anil Sharma</h3>
+                <p class="text-green-600 font-semibold product-type">Kodo Millet</p>
+                <p class="text-green-600 font-semibold">₹92/KG</p>
+                <p class="text-sm text-gray-700">Certified Organic</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 8 - Sorghum Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=400&fit=crop" 
+                         alt="Sorghum Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Ravi Naik</h3>
+                <p class="text-green-600 font-semibold product-type">Sorghum Millet (Jowar)</p>
+                <p class="text-green-600 font-semibold">₹75/KG</p>
+                <p class="text-sm text-gray-700">High Protein</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 9 - Foxtail Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&h=400&fit=crop" 
+                         alt="Foxtail Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Ganesh Patel</h3>
+                <p class="text-green-600 font-semibold product-type">Foxtail Millet</p>
+                <p class="text-green-600 font-semibold">₹82/KG</p>
+                <p class="text-sm text-gray-700">Bulk Available, Organic</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 10 - Pearl Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400&h=400&fit=crop" 
+                         alt="Pearl Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Dinesh Verma</h3>
+                <p class="text-green-600 font-semibold product-type">Pearl Millet</p>
+                <p class="text-green-600 font-semibold">₹72/KG</p>
+                <p class="text-sm text-gray-700">Fresh & Natural</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 11 - Finger Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?w=400&h=400&fit=crop" 
+                         alt="Finger Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Kiran Bhosale</h3>
+                <p class="text-green-600 font-semibold product-type">Finger Millet (Ragi)</p>
+                <p class="text-green-600 font-semibold">₹87/KG</p>
+                <p class="text-sm text-gray-700">Premium Organic</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+
+            <!-- Millet Product 12 - Sorghum Millet -->
+            <div class="farmer-card text-center bg-white p-8 rounded-lg shadow-lg transform transition hover:scale-105">
+                <div class="flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=400&fit=crop" 
+                         alt="Sorghum Millet" 
+                         class="product-image">
+                </div>
+                <h3 class="mt-4 text-xl font-semibold text-green-700">Santosh Jadhav</h3>
+                <p class="text-green-600 font-semibold product-type">Sorghum Millet</p>
+                <p class="text-green-600 font-semibold">₹78/KG</p>
+                <p class="text-sm text-gray-700">Traditional Quality</p>
+                <div class="mt-4 space-x-4">
+                    <button class="bg-green-500 text-white px-4 py-2 rounded shadow-md hover:bg-green-700">Call</button>
+                    <button class="bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-700">Chat</button>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded shadow-md hover:bg-red-700">View Video</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
